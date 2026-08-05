@@ -36,9 +36,6 @@ func main() {
 }
 
 func run() {
-	fmt.Println("mod config cleaner")
-	fmt.Println(strings.Repeat("-", 19))
-
 	cwd, err := os.Getwd()
 	if err != nil {
 		fmt.Println("No pude leer la carpeta actual:", err)
