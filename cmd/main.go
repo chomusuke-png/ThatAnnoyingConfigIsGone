@@ -19,8 +19,20 @@ import (
 )
 
 func main() {
+	setupConsole()
+
+	// defer se ejecuta LIFO: primero se atrapa un panic si lo hay, recién
+	// después se pausa. Así, pase lo que pase, la ventana nunca se cierra
+	// sola sin que el usuario llegue a leer qué pasó.
+	defer pause()
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Println("\nOcurrió un error inesperado:", r)
+			fmt.Println("Guardá este mensaje y avisale a quien te dio esta herramienta.")
+		}
+	}()
+
 	run()
-	pause()
 }
 
 func run() {
