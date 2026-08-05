@@ -1,8 +1,3 @@
-// Package match decide, para cada entrada de config/, si corresponde a
-// un mod activo (MATCH), a nada reconocible (ORPHAN), o si la relación
-// es dudosa y necesita ojo humano (UNCERTAIN). Ante la duda, nunca se
-// asume ORPHAN directo: eso solo pasa cuando no hay ni una pista de
-// relación con algún modid instalado.
 package match
 
 import (
@@ -43,9 +38,6 @@ type Result struct {
 
 var suffixes = []string{"-client", "-common", "-server", "_client", "_common", "_server"}
 
-// rawBase saca la extensión (si es archivo) y pasa a minúsculas, sin tocar
-// sufijos: así "forge-common.toml" queda en "forge-common" tal cual, que es
-// como se espera que esté cargado en la allowlist (ver internal/allowlist).
 func rawBase(entry configscan.Entry) string {
 	name := entry.Name
 	if !entry.IsDir {
@@ -56,8 +48,6 @@ func rawBase(entry configscan.Entry) string {
 	return strings.ToLower(name)
 }
 
-// stripSuffix saca sufijos tipo -client/-common/-server, usado solo para
-// comparar contra modids (un mod puede dejar "modid-client.json").
 func stripSuffix(base string) string {
 	for _, s := range suffixes {
 		if trimmed := strings.TrimSuffix(base, s); trimmed != base {
@@ -67,9 +57,6 @@ func stripSuffix(base string) string {
 	return base
 }
 
-// Categorize evalúa cada entrada de config/ contra el set de modids activos.
-// allow es la lista de exclusiones (ver internal/allowlist): nombres que
-// nunca se marcan como huérfanos ni inciertos.
 func Categorize(mods []modscan.Mod, entries []configscan.Entry, allow map[string]bool) []Result {
 	modIDSet := map[string]bool{}
 	for _, m := range mods {
@@ -86,8 +73,10 @@ func Categorize(mods []modscan.Mod, entries []configscan.Entry, allow map[string
 }
 
 func classify(e configscan.Entry, modIDSet map[string]bool, allow map[string]bool) Result {
+	// el chequeo de allowlist va sobre el nombre crudo, antes de sacar
+	// sufijos -client/-common/-server: "forge-common" tiene que matchear
+	// tal cual, no como "forge".
 	raw := rawBase(e)
-
 	if allow[raw] {
 		return Result{Entry: e, Category: Match, Reason: "en la lista de exclusiones (mcc_allowlist.txt)"}
 	}
@@ -110,8 +99,6 @@ func classify(e configscan.Entry, modIDSet map[string]bool, allow map[string]boo
 	}
 }
 
-// prefixCandidates busca modids activos que compartan prefijo con base
-// (en cualquiera de los dos sentidos), separados por "-" o "_".
 func prefixCandidates(base string, modIDSet map[string]bool) []string {
 	var out []string
 	seen := map[string]bool{}

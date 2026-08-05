@@ -1,7 +1,3 @@
-// Package allowlist maneja la lista de exclusiones editable a mano:
-// nombres de config/ que nunca hay que marcar como huérfanos ni
-// inciertos porque son del mod loader o de una librería compartida,
-// no de un mod puntual.
 package allowlist
 
 import (
@@ -11,11 +7,8 @@ import (
 	"strings"
 )
 
-// FileName es el nombre del archivo, esperado al lado del .exe
-// (mismo lugar que mods/ y config/).
 const FileName = "mcc_allowlist.txt"
 
-// defaults son los mismos casos que antes vivían hardcodeados en el código.
 var defaults = []string{
 	"fabricloader",
 	"forge-client",
@@ -43,9 +36,7 @@ const header = `# mod config cleaner - lista de exclusiones
 
 `
 
-// Load lee <dir>/mcc_allowlist.txt y devuelve el set de nombres excluidos.
-// Si el archivo no existe, lo crea con los valores por defecto para no
-// perder el comportamiento previo (sin archivo, no había nada para editar).
+// Load crea el archivo con los valores por defecto si todavía no existe.
 func Load(dir string) (map[string]bool, error) {
 	path := filepath.Join(dir, FileName)
 
@@ -76,8 +67,7 @@ func Load(dir string) (map[string]bool, error) {
 	return set, nil
 }
 
-// Defaults devuelve los valores de fábrica como set, para usar si Load
-// falla (ej: carpeta de solo lectura) y aun así poder seguir andando.
+// Defaults sirve de respaldo si Load falla (ej: carpeta de solo lectura).
 func Defaults() map[string]bool {
 	set := make(map[string]bool, len(defaults))
 	for _, d := range defaults {

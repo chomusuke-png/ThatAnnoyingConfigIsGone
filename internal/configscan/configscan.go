@@ -1,7 +1,3 @@
-// Package configscan inventaría el contenido de config/. Solo mira el
-// primer nivel: la gran mayoría de los mods dejan un archivo suelto o
-// una carpeta con su modid ahí mismo (config/<modid>/...), así que cada
-// entrada de primer nivel se trata como una unidad a clasificar.
 package configscan
 
 import (
@@ -10,21 +6,20 @@ import (
 	"strings"
 )
 
-// Entry es un archivo o carpeta de primer nivel dentro de config/.
 type Entry struct {
-	Name  string // nombre tal cual aparece en disco (con extensión si es archivo)
+	Name  string
 	Path  string
 	IsDir bool
 }
 
-// osJunk son archivos que el sistema operativo deja tirados y que nunca
-// hay que marcar como huérfanos de un mod.
 var osJunk = map[string]bool{
 	"thumbs.db":   true,
 	".ds_store":   true,
 	"desktop.ini": true,
 }
 
+// Scan solo mira el primer nivel de config/: la mayoría de los mods
+// dejan un archivo suelto o una carpeta con su modid ahí mismo.
 func Scan(configDir string) ([]Entry, error) {
 	items, err := os.ReadDir(configDir)
 	if err != nil {

@@ -1,5 +1,3 @@
-// Package report arma el resumen que se muestra en terminal y el
-// report.txt que queda guardado junto a los archivos movidos.
 package report
 
 import (
@@ -31,7 +29,6 @@ func count(results []match.Result) Counts {
 	return c
 }
 
-// PrintSummary escribe el resumen legible en w (normalmente os.Stdout).
 func PrintSummary(w io.Writer, results []match.Result, modWarnings []string) {
 	c := count(results)
 
@@ -69,9 +66,6 @@ func PrintSummary(w io.Writer, results []match.Result, modWarnings []string) {
 	}
 }
 
-// BuildText arma el contenido completo del report.txt que se guarda junto
-// a los archivos movidos: incluye el detalle de las 3 categorías, no solo
-// las huérfanas, para que quede como referencia completa de esa corrida.
 func BuildText(results []match.Result, modWarnings []string, movedNames []string, timestamp string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "mod config cleaner - reporte %s\n", timestamp)

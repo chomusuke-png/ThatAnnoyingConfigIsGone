@@ -1,6 +1,3 @@
-// Package modscan lee la carpeta mods/ y extrae los modids realmente
-// instalados, abriendo cada jar como zip y parseando su metadata
-// (mods.toml de Forge/NeoForge, fabric.mod.json, quilt.mod.json).
 package modscan
 
 import (
@@ -16,19 +13,14 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// Mod representa un jar instalado y los modids que declara.
-// Un mismo jar puede declarar más de un modid (jars multi-mod de Forge,
-// o mods Fabric/Quilt que "provide" ids adicionales).
 type Mod struct {
 	JarPath string
 	ModIDs  []string
-	Source  string // "mods.toml" | "fabric.mod.json" | "quilt.mod.json" | "nombre-de-archivo"
+	Source  string
 }
 
-// Scan recorre modsDir (no recursivo) y devuelve los mods detectados.
-// Los .jar.disabled se ignoran a propósito: un mod deshabilitado no
-// protege su config de ser marcada como huérfana.
-// warnings junta avisos no fatales (ej: jar sin metadata reconocible).
+// Scan ignora los .jar.disabled a propósito: un mod deshabilitado no
+// salva su config de terminar como huérfana.
 func Scan(modsDir string) (mods []Mod, warnings []string, err error) {
 	entries, err := os.ReadDir(modsDir)
 	if err != nil {
@@ -46,8 +38,6 @@ func Scan(modsDir string) (mods []Mod, warnings []string, err error) {
 			warnings = append(warnings, fmt.Sprintf("%s: %v", e.Name(), perr))
 		}
 		if len(ids) == 0 {
-			// Metadata no reconocida: usamos el nombre de archivo como
-			// respaldo para no arriesgarnos a marcar su config como huérfana.
 			fallback := guessIDFromFilename(e.Name())
 			ids = []string{fallback}
 			source = "nombre-de-archivo"
@@ -61,7 +51,6 @@ func Scan(modsDir string) (mods []Mod, warnings []string, err error) {
 	return mods, warnings, nil
 }
 
-// readModIDs intenta, en orden, Forge/NeoForge, Fabric y Quilt.
 func readModIDs(jarPath string) (ids []string, source string, err error) {
 	zr, err := zip.OpenReader(jarPath)
 	if err != nil {
@@ -183,16 +172,14 @@ func readZipEntry(zr *zip.ReadCloser, name string) ([]byte, bool) {
 	return nil, false
 }
 
-// stripJSONComments elimina comentarios estilo // que algunos fabric.mod.json
-// traen (JSON5-ish), para que encoding/json no falle al parsear.
+// algunos fabric.mod.json traen comentarios // (JSON5-ish) que rompen
+// encoding/json si no se sacan antes.
 func stripJSONComments(data []byte) []byte {
 	lineComment := regexp.MustCompile(`(?m)^\s*//.*$`)
 	return lineComment.ReplaceAll(data, nil)
 }
 
-// guessIDFromFilename recorta versión y extensión de un nombre de jar
-// para usarlo como modid aproximado cuando no hay metadata legible.
-// Ej: "jei-1.20.1-15.2.0.27.jar" -> "jei"
+// "jei-1.20.1-15.2.0.27.jar" -> "jei"
 func guessIDFromFilename(filename string) string {
 	base := strings.TrimSuffix(filename, filepath.Ext(filename))
 	versionStart := regexp.MustCompile(`[-_ ](v)?\d`)

@@ -1,7 +1,3 @@
-// mod config cleaner: detecta configs huérfanas de mods de Minecraft que
-// ya no están instalados, y las mueve (nunca las borra) a una carpeta de
-// respaldo aparte. Pensado para correr con doble clic parado en la raíz
-// de la instancia (donde están mods/ y config/).
 package main
 
 import (
@@ -22,9 +18,8 @@ import (
 func main() {
 	setupConsole()
 
-	// defer se ejecuta LIFO: primero se atrapa un panic si lo hay, recién
-	// después se pausa. Así, pase lo que pase, la ventana nunca se cierra
-	// sola sin que el usuario llegue a leer qué pasó.
+	// LIFO: el recover corre antes que el pause, así que la ventana
+	// siempre se pausa, panickee o no.
 	defer pause()
 	defer func() {
 		if r := recover(); r != nil {

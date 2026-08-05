@@ -1,6 +1,3 @@
-// Package backup mueve las entradas huérfanas fuera de config/ hacia una
-// carpeta hermana con timestamp. Nunca borra nada: mover es reversible,
-// borrar no.
 package backup
 
 import (
@@ -14,9 +11,8 @@ import (
 	"modconfigcleaner/internal/report"
 )
 
-// Move crea instance.BackupsDir/<timestamp>/, mueve ahí cada entrada
-// categorizada como huérfana, y escribe report.txt con el detalle
-// completo de la corrida (no solo lo movido).
+// Move mueve las huérfanas a instance.BackupsDir/<timestamp>/ y escribe
+// report.txt ahí mismo con el detalle completo de la corrida.
 func Move(root *instance.Root, results []match.Result, modWarnings []string) (backupDir string, moved []string, err error) {
 	timestamp := time.Now().Format("2006-01-02_15-04-05")
 	backupDir = filepath.Join(root.BackupsDir, timestamp)

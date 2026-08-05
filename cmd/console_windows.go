@@ -4,9 +4,8 @@ package main
 
 import "syscall"
 
-// setupConsole fuerza la consola de Windows a UTF-8. Sin esto, cmd.exe
-// clásico (no Windows Terminal) puede mostrar las tildes y eñes de los
-// mensajes como signos de interrogación o caracteres sueltos.
+// cmd.exe clásico (no Windows Terminal) sin esto muestra las tildes
+// como signos de interrogación.
 func setupConsole() {
 	kernel32 := syscall.NewLazyDLL("kernel32.dll")
 	const cpUTF8 = 65001
