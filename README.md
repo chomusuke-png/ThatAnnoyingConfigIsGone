@@ -98,4 +98,4 @@ del repositorio.
 
 ## Licencia
 
-[MIT](LICENSE).
+MIT — ver [LICENSE](LICENSE).
