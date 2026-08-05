@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 
+	"modconfigcleaner/internal/allowlist"
 	"modconfigcleaner/internal/backup"
 	"modconfigcleaner/internal/configscan"
 	"modconfigcleaner/internal/instance"
@@ -64,7 +65,13 @@ donde están "mods" y "config") y ejecutalo desde ahí.`)
 		return
 	}
 
-	results := match.Categorize(mods, entries)
+	allow, err := allowlist.Load(root.Path)
+	if err != nil {
+		fmt.Println("No pude leer ni crear", allowlist.FileName+", sigo con los valores por defecto:", err)
+		allow = allowlist.Defaults()
+	}
+
+	results := match.Categorize(mods, entries, allow)
 	report.PrintSummary(os.Stdout, results, modWarnings)
 
 	orphanCount := 0

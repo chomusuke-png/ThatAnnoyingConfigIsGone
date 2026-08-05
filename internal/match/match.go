@@ -41,25 +41,11 @@ type Result struct {
 	Reason   string
 }
 
-// staticAllowlist son nombres (normalizados, sin extensión) que el propio
-// mod loader genera y que no corresponden a un modid instalado puntual.
-// Se puede ampliar a mano si aparecen más casos en el reporte de INCIERTOS.
-var staticAllowlist = map[string]bool{
-	"fabricloader":    true,
-	"forge-client":    true,
-	"forge-common":    true,
-	"forge-server":    true,
-	"permissions":     true,
-	"neoforge-client": true,
-	"neoforge-common": true,
-	"neoforge-server": true,
-}
-
 var suffixes = []string{"-client", "-common", "-server", "_client", "_common", "_server"}
 
 // rawBase saca la extensión (si es archivo) y pasa a minúsculas, sin tocar
 // sufijos: así "forge-common.toml" queda en "forge-common" tal cual, que es
-// como está cargado en staticAllowlist.
+// como se espera que esté cargado en la allowlist (ver internal/allowlist).
 func rawBase(entry configscan.Entry) string {
 	name := entry.Name
 	if !entry.IsDir {
@@ -82,7 +68,9 @@ func stripSuffix(base string) string {
 }
 
 // Categorize evalúa cada entrada de config/ contra el set de modids activos.
-func Categorize(mods []modscan.Mod, entries []configscan.Entry) []Result {
+// allow es la lista de exclusiones (ver internal/allowlist): nombres que
+// nunca se marcan como huérfanos ni inciertos.
+func Categorize(mods []modscan.Mod, entries []configscan.Entry, allow map[string]bool) []Result {
 	modIDSet := map[string]bool{}
 	for _, m := range mods {
 		for _, id := range m.ModIDs {
@@ -92,16 +80,16 @@ func Categorize(mods []modscan.Mod, entries []configscan.Entry) []Result {
 
 	results := make([]Result, 0, len(entries))
 	for _, e := range entries {
-		results = append(results, classify(e, modIDSet))
+		results = append(results, classify(e, modIDSet, allow))
 	}
 	return results
 }
 
-func classify(e configscan.Entry, modIDSet map[string]bool) Result {
+func classify(e configscan.Entry, modIDSet map[string]bool, allow map[string]bool) Result {
 	raw := rawBase(e)
 
-	if staticAllowlist[raw] {
-		return Result{Entry: e, Category: Match, Reason: "config del mod loader, no de un mod puntual"}
+	if allow[raw] {
+		return Result{Entry: e, Category: Match, Reason: "en la lista de exclusiones (mcc_allowlist.txt)"}
 	}
 
 	base := stripSuffix(raw)
