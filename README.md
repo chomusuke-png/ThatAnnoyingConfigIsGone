@@ -65,6 +65,37 @@ config que siempre hay que dejar en paz — típicamente configs
 compartidos entre varios mods que el tool no puede atar a uno solo. El
 archivo trae el formato explicado adentro.
 
+## Uso automático (pre-launch hooks)
+
+Para no tener que correrlo a mano cada vez, se puede meter como
+pre-launch command del launcher — corre antes de que abra Minecraft.
+Dos flags para esto:
+
+- `--path <carpeta>` — la instancia a usar, en vez de la carpeta actual.
+- `--yes` — mueve las huérfanas sin preguntar y sin el "Presioná Enter"
+  del final (no hay nadie ahí para apretarlo).
+
+Con `--yes` las INCIERTAS igual no se tocan solas — esa parte del
+criterio conservador se mantiene aunque sea automático.
+
+En **Prism Launcher**: Editar instancia → Settings → Custom Commands →
+Pre-launch command:
+
+```
+"C:\ruta\a\modconfigcleaner_windows_amd64.exe" --path "$INST_MC_DIR" --yes
+```
+
+`$INST_MC_DIR` es la carpeta de Minecraft de esa instancia (la que
+tiene `mods/` y `config/` adentro). Ojo: hay un bug conocido de Prism
+donde esa variable no escapa bien si la ruta tiene espacios — probalo
+antes de confiar en que corre en cada partida.
+
+**Recomendación:** antes de automatizarlo, corré el tool a mano un par
+de veces sin `--yes` en esa instancia hasta que confíes en el reporte
+y tengas la allowlist afinada. Meterlo en automático de entrada es la
+forma de que un día mueva algo que no querías y no te enteres hasta
+que se te resetea un mod.
+
 ## Descarga
 
 [Releases](https://github.com/chomusuke-png/mod-config-cleaner/releases)
