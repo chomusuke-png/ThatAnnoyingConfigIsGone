@@ -1,16 +1,16 @@
 # Mod Config Cleaner
 
-Herramienta para instancias modeadas de Minecraft (Forge, NeoForge,
-Fabric, Quilt) que encuentra los configs huérfanos — los que quedaron
-de un mod que ya sacaste — y los saca de `config/` sin arriesgarse a
+Es una herramienta de consola para modpacks de Minecraft (Forge, NeoForge,
+Fabric, Quilt) su objetivo es encontrar los configs huérfanos — los que quedaron
+de un mod que ya se sacó — y los quita de `config/` sin arriesgarse a
 romper nada.
 
 ## El problema
 
 Vas probando mods, sacas algunos, y `config/` se te llena de archivos
-de mods que ya no están. A veces no pasa nada, a veces te tira crasheos
-rarísimos. La solución de fuerza bruta es borrar toda la carpeta
-`config/`, pero ahí pierdes también la config de los mods que sigues
+de mods que ya no están. Usualmente no suele pasar nada, pero a veces tira crasheos
+que a más de uno le ha dejado con dolor de cabeza. La solución de fuerza bruta es borrar toda la carpeta
+`config/`, pero ahí se pierde también la config de los mods que se siguen
 usando y todo vuelve a default.
 
 Este tool hace el paso de en medio: mira qué mods tienes instalados de
@@ -26,7 +26,7 @@ sobra.
   - **HUÉRFANA** — nadie lo reclama.
   - **INCIERTA** — el nombre pega con más de un mod activo, no se
     toca, queda para que la revises tú.
-- Muestra el resumen y pregunta antes de mover un carajo.
+- Muestra el resumen y pregunta antes de mover cualquier cosa.
 - Si dices que sí, mueve (no borra) las huérfanas a una carpeta aparte
   con fecha, más un `report.txt` con el detalle de esa corrida.
 
