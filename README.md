@@ -90,6 +90,22 @@ tiene `mods/` y `config/` adentro). Ojo: hay un bug conocido de Prism
 donde esa variable no escapa bien si la ruta tiene espacios — pruébalo
 antes de confiar en que corre en cada partida.
 
+En **Modrinth App**: Settings de la instancia → **Launch Hooks** →
+Pre-launch:
+
+```
+"C:\ruta\a\modconfigcleaner_windows_amd64.exe" --path "C:\ruta\completa\a\la\instancia" --yes
+```
+
+Modrinth no tiene una variable como `$INST_MC_DIR` para la ruta de la
+instancia, así que hay que poner la ruta completa a mano (la sacas
+desde la carpeta de la instancia en el explorador de archivos). Ojo
+con esto: **si el comando termina con código de salida distinto de 0,
+Modrinth cancela el lanzamiento del juego** — no lo abre. Con `--yes`
+eso solo pasa si hay un error real (instancia no encontrada, no se
+pudo leer `mods/`, etc.), pero conviene saberlo antes de que un día el
+juego no abra y no entiendas por qué.
+
 **Recomendación:** antes de automatizarlo, corre el tool a mano un par
 de veces sin `--yes` en esa instancia hasta que confíes en el reporte
 y tengas la allowlist afinada. Meterlo en automático de entrada es la
