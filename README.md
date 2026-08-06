@@ -106,6 +106,12 @@ eso solo pasa si hay un error real (instancia no encontrada, no se
 pudo leer `mods/`, etc.), pero conviene saberlo antes de que un día el
 juego no abra y no entiendas por qué.
 
+**CurseForge App:** no tiene pre-launch hooks. Lo único configurable
+es "Additional Arguments" en Configuración → Minecraft → Java Settings,
+y eso son argumentos de la JVM, no un lugar para correr un programa
+externo antes de lanzar. Si usas CurseForge, te queda correr el `.exe`
+a mano (modo normal, sin flags) antes de abrir el juego.
+
 **Recomendación:** antes de automatizarlo, corre el tool a mano un par
 de veces sin `--yes` en esa instancia hasta que confíes en el reporte
 y tengas la allowlist afinada. Meterlo en automático de entrada es la
