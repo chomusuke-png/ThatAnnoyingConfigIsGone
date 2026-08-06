@@ -7,13 +7,13 @@ romper nada.
 
 ## El problema
 
-Vas probando mods, sacás algunos, y `config/` se te llena de archivos
+Vas probando mods, sacas algunos, y `config/` se te llena de archivos
 de mods que ya no están. A veces no pasa nada, a veces te tira crasheos
 rarísimos. La solución de fuerza bruta es borrar toda la carpeta
-`config/`, pero ahí perdés también la config de los mods que seguís
+`config/`, pero ahí pierdes también la config de los mods que sigues
 usando y todo vuelve a default.
 
-Este tool hace el paso de en medio: mira qué mods tenés instalados de
+Este tool hace el paso de en medio: mira qué mods tienes instalados de
 verdad y compara contra lo que hay en `config/`, para tocar solo lo que
 sobra.
 
@@ -25,18 +25,18 @@ sobra.
   - **OK** — el mod sigue instalado.
   - **HUÉRFANA** — nadie lo reclama.
   - **INCIERTA** — el nombre pega con más de un mod activo, no se
-    toca, queda para que la mires vos.
+    toca, queda para que la revises tú.
 - Muestra el resumen y pregunta antes de mover un carajo.
-- Si decís que sí, mueve (no borra) las huérfanas a una carpeta aparte
+- Si dices que sí, mueve (no borra) las huérfanas a una carpeta aparte
   con fecha, más un `report.txt` con el detalle de esa corrida.
 
-Si algo se rompe después, los archivos siguen ahí — los copiás de
+Si algo se rompe después, los archivos siguen ahí — los copias de
 vuelta a `config/` y quedan como antes.
 
 ## Cómo se usa
 
-1. Bajá `modconfigcleaner.exe` (Releases, más abajo).
-2. Ponelo en la raíz de tu instancia, donde están `mods/` y `config/`
+1. Descarga `modconfigcleaner.exe` (Releases, más abajo).
+2. Ponlo en la raíz de tu instancia, donde están `mods/` y `config/`
    como hermanas.
 3. Doble clic.
 4. Va a preguntar algo tipo:
@@ -51,7 +51,7 @@ vuelta a `config/` y quedan como antes.
 
 La primera vez en una instancia nueva, mejor decir que no y leer el
 reporte con calma, sobre todo la parte de INCIERTAS. Una vez que le
-agarrás la confianza, ya vas confirmando derecho.
+agarras la confianza, ya vas confirmando al tiro.
 
 ### Si no encuentra tu instancia
 
@@ -60,7 +60,7 @@ no adentro de ninguna ni un nivel arriba.
 
 ### Ajustar qué cuenta como "en uso"
 
-Al lado del `.exe` se genera `mcc_allowlist.txt`. Ahí metés nombres de
+Al lado del `.exe` se genera `mcc_allowlist.txt`. Ahí metes nombres de
 config que siempre hay que dejar en paz — típicamente configs
 compartidos entre varios mods que el tool no puede atar a uno solo. El
 archivo trae el formato explicado adentro.
@@ -72,7 +72,7 @@ pre-launch command del launcher — corre antes de que abra Minecraft.
 Dos flags para esto:
 
 - `--path <carpeta>` — la instancia a usar, en vez de la carpeta actual.
-- `--yes` — mueve las huérfanas sin preguntar y sin el "Presioná Enter"
+- `--yes` — mueve las huérfanas sin preguntar y sin el "Presiona Enter"
   del final (no hay nadie ahí para apretarlo).
 
 Con `--yes` las INCIERTAS igual no se tocan solas — esa parte del
@@ -87,10 +87,10 @@ Pre-launch command:
 
 `$INST_MC_DIR` es la carpeta de Minecraft de esa instancia (la que
 tiene `mods/` y `config/` adentro). Ojo: hay un bug conocido de Prism
-donde esa variable no escapa bien si la ruta tiene espacios — probalo
+donde esa variable no escapa bien si la ruta tiene espacios — pruébalo
 antes de confiar en que corre en cada partida.
 
-**Recomendación:** antes de automatizarlo, corré el tool a mano un par
+**Recomendación:** antes de automatizarlo, corre el tool a mano un par
 de veces sin `--yes` en esa instancia hasta que confíes en el reporte
 y tengas la allowlist afinada. Meterlo en automático de entrada es la
 forma de que un día mueva algo que no querías y no te enteres hasta
@@ -103,7 +103,7 @@ del repo.
 
 > Al no estar firmado el `.exe`, Windows (SmartScreen) o el antivirus
 > pueden tirar una advertencia la primera vez. Es lo normal con
-> programas nuevos sin firmar — el código está todo acá si querés
+> programas nuevos sin firmar — el código está todo acá si quieres
 > revisarlo antes de correrlo.
 
 ## A tener en cuenta

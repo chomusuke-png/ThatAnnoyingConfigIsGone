@@ -36,7 +36,7 @@ func safeRun(path string, yes bool) (code int) {
 	defer func() {
 		if r := recover(); r != nil {
 			fmt.Println("\nOcurrió un error inesperado:", r)
-			fmt.Println("Guardá este mensaje y avisale a quien te dio esta herramienta.")
+			fmt.Println("Guarda este mensaje y avísale a quien te dio esta herramienta.")
 			code = 1
 		}
 	}()
@@ -59,8 +59,8 @@ func run(pathFlag string, yes bool) int {
 		if pathFlag == "" {
 			fmt.Println(`No encontré las carpetas "mods" y "config" acá.
 
-Copiá este .exe a la raíz de tu instancia de Minecraft (la carpeta
-donde están "mods" y "config") y ejecutalo desde ahí.`)
+Copia este .exe a la raíz de tu instancia de Minecraft (la carpeta
+donde están "mods" y "config") y ejecútalo desde ahí.`)
 		} else {
 			fmt.Printf("No encontré las carpetas \"mods\" y \"config\" en %s\n", dir)
 		}
@@ -111,7 +111,7 @@ donde están "mods" y "config") y ejecutalo desde ahí.`)
 	backupDir, moved, err := backup.Move(root, results, modWarnings)
 	if err != nil {
 		fmt.Println("Hubo un error moviendo archivos:", err)
-		fmt.Println("Revisá el estado de config/ y de", backupDir, "antes de seguir.")
+		fmt.Println("Revisa el estado de config/ y de", backupDir, "antes de seguir.")
 		return 1
 	}
 
@@ -129,6 +129,6 @@ func confirm(prompt string) bool {
 }
 
 func pause() {
-	fmt.Print("\nPresioná Enter para salir...")
+	fmt.Print("\nPresiona Enter para salir...")
 	bufio.NewReader(os.Stdin).ReadString('\n')
 }

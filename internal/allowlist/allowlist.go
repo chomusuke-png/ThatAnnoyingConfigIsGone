@@ -22,16 +22,16 @@ var defaults = []string{
 
 const header = `# mod config cleaner - lista de exclusiones
 #
-# Una entrada por linea: el nombre del archivo o carpeta de config/ SIN
-# extension y en minuscula, tal cual aparece en disco. Si el nombre
-# termina en -client, -common o -server dejalo tal cual, no lo recortes.
+# Una entrada por línea: el nombre del archivo o carpeta de config/ SIN
+# extensión y en minúscula, tal cual aparece en disco. Si el nombre
+# termina en -client, -common o -server déjalo tal cual, no lo recortes.
 #
-# Todo lo que este en este archivo nunca se marca como huerfano ni
+# Todo lo que esté en este archivo nunca se marca como huérfano ni
 # incierto, pase lo que pase con los mods instalados.
 #
-# Las lineas que empiezan con # son comentarios y se ignoran.
-# Ejemplo: si "cloth-config-common" te aparece siempre como huerfano o
-# incierto y sabes que es una libreria compartida, agregalo asi:
+# Las líneas que empiezan con # son comentarios y se ignoran.
+# Ejemplo: si "cloth-config-common" te aparece siempre como huérfano o
+# incierto y sabes que es una librería compartida, agrégalo así:
 # cloth-config-common
 
 `
