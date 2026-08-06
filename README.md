@@ -75,8 +75,10 @@ Dos flags para esto:
 - `--yes` — mueve las huérfanas sin preguntar y sin el "Presiona Enter"
   del final (no hay nadie ahí para apretarlo).
 
-Con `--yes` las INCIERTAS igual no se tocan solas — esa parte del
-criterio conservador se mantiene aunque sea automático.
+Ojo: `--yes` no pregunta nada por consola. Las INCIERTAS tampoco se
+mueven, pero no porque haya una pregunta de por medio: el programa
+**nunca las toca**, con `--yes` o sin él. Quedan en `config/`,
+listadas en el reporte, hasta que las revises tú a mano.
 
 En **Prism Launcher**: Editar instancia → Settings → Custom Commands →
 Pre-launch command:
