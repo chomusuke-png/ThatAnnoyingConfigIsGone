@@ -122,7 +122,7 @@ que se te resetea un mod.
 
 ## Descarga
 
-[Releases](https://github.com/chomusuke-png/that-annoying-config-is-gone/releases)
+[Releases](https://github.com/chomusuke-png/ThatAnnoyingConfigIsGone/releases)
 del repo.
 
 > Al no estar firmado el `.exe`, Windows (SmartScreen) o el antivirus
