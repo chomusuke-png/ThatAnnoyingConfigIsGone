@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"modconfigcleaner/internal/match"
+	"that-annoying-config-is-gone/internal/match"
 )
 
 type Counts struct {
@@ -68,7 +68,7 @@ func PrintSummary(w io.Writer, results []match.Result, modWarnings []string) {
 
 func BuildText(results []match.Result, modWarnings []string, movedNames []string, timestamp string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "mod config cleaner - reporte %s\n", timestamp)
+	fmt.Fprintf(&b, "That Annoying Config Is Gone - reporte %s\n", timestamp)
 	fmt.Fprintf(&b, "%s\n\n", strings.Repeat("=", 40))
 
 	PrintSummary(&b, results, modWarnings)

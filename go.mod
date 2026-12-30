@@ -1,4 +1,4 @@
-module modconfigcleaner
+module that-annoying-config-is-gone
 
 go 1.26.4
 

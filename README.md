@@ -1,4 +1,4 @@
-# Mod Config Cleaner
+# That Annoying Config Is Gone
 
 Es una herramienta de consola para modpacks de Minecraft (Forge, NeoForge,
 Fabric, Quilt) su objetivo es encontrar los configs huérfanos — los que quedaron
@@ -35,7 +35,7 @@ vuelta a `config/` y quedan como antes.
 
 ## Cómo se usa
 
-1. Descarga `modconfigcleaner.exe` (Releases, más abajo).
+1. Descarga `ThatAnnoyingConfigIsGone.exe` (Releases, más abajo).
 2. Ponlo en la raíz de tu instancia, donde están `mods/` y `config/`
    como hermanas.
 3. Doble clic.
@@ -84,7 +84,7 @@ En **Prism Launcher**: Editar instancia → Settings → Custom Commands →
 Pre-launch command:
 
 ```
-"C:\ruta\a\modconfigcleaner_windows_amd64.exe" --path "$INST_MC_DIR" --yes
+"C:\ruta\a\ThatAnnoyingConfigIsGone_windows_amd64.exe" --path "$INST_MC_DIR" --yes
 ```
 
 `$INST_MC_DIR` es la carpeta de Minecraft de esa instancia (la que
@@ -96,7 +96,7 @@ En **Modrinth App**: Settings de la instancia → **Launch Hooks** →
 Pre-launch:
 
 ```
-"C:\ruta\a\modconfigcleaner_windows_amd64.exe" --path "C:\ruta\completa\a\la\instancia" --yes
+"C:\ruta\a\ThatAnnoyingConfigIsGone_windows_amd64.exe" --path "C:\ruta\completa\a\la\instancia" --yes
 ```
 
 Modrinth no tiene una variable como `$INST_MC_DIR` para la ruta de la
@@ -122,7 +122,7 @@ que se te resetea un mod.
 
 ## Descarga
 
-[Releases](https://github.com/chomusuke-png/mod-config-cleaner/releases)
+[Releases](https://github.com/chomusuke-png/that-annoying-config-is-gone/releases)
 del repo.
 
 > Al no estar firmado el `.exe`, Windows (SmartScreen) o el antivirus

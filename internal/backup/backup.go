@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"modconfigcleaner/internal/instance"
-	"modconfigcleaner/internal/match"
-	"modconfigcleaner/internal/report"
+	"that-annoying-config-is-gone/internal/instance"
+	"that-annoying-config-is-gone/internal/match"
+	"that-annoying-config-is-gone/internal/report"
 )
 
 // Move mueve las huérfanas a instance.BackupsDir/<timestamp>/ y escribe

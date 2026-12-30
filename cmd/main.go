@@ -7,13 +7,13 @@ import (
 	"os"
 	"strings"
 
-	"modconfigcleaner/internal/allowlist"
-	"modconfigcleaner/internal/backup"
-	"modconfigcleaner/internal/configscan"
-	"modconfigcleaner/internal/instance"
-	"modconfigcleaner/internal/match"
-	"modconfigcleaner/internal/modscan"
-	"modconfigcleaner/internal/report"
+	"that-annoying-config-is-gone/internal/allowlist"
+	"that-annoying-config-is-gone/internal/backup"
+	"that-annoying-config-is-gone/internal/configscan"
+	"that-annoying-config-is-gone/internal/instance"
+	"that-annoying-config-is-gone/internal/match"
+	"that-annoying-config-is-gone/internal/modscan"
+	"that-annoying-config-is-gone/internal/report"
 )
 
 func main() {

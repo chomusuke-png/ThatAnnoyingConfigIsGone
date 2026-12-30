@@ -20,7 +20,7 @@ var defaults = []string{
 	"neoforge-server",
 }
 
-const header = `# mod config cleaner - lista de exclusiones
+const header = `# That Annoying Config Is Gone - lista de exclusiones
 #
 # Una entrada por línea: el nombre del archivo o carpeta de config/ SIN
 # extensión y en minúscula, tal cual aparece en disco. Si el nombre

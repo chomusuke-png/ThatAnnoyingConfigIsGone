@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"modconfigcleaner/internal/configscan"
-	"modconfigcleaner/internal/modscan"
+	"that-annoying-config-is-gone/internal/configscan"
+	"that-annoying-config-is-gone/internal/modscan"
 )
 
 type Category int
