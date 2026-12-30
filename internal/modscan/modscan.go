@@ -2,187 +2,178 @@ package modscan
 
 import (
 	"archive/zip"
-	"encoding/json"
+	"bytes"
 	"fmt"
 	"io"
-	"os"
+	"io/fs"
+	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
-
-	"github.com/BurntSushi/toml"
 )
 
 type Mod struct {
 	JarPath string
-	ModIDs  []string
-	Source  string
+	// ModIDs incluye los de los jars anidados: esas librerias tambien
+	// cargan y tambien dejan configs
+	ModIDs []string
+	Names  []string
+	Source string
+	// Unreadable marca un jar del que no se pudo saber todo lo que trae
+	Unreadable bool
 }
 
-// Scan ignora los .jar.disabled a propósito: un mod deshabilitado no
-// salva su config de terminar como huérfana.
+const (
+	maxDepth     = 5
+	maxEntrySize = 256 << 20
+)
+
+// Scan ignora los .jar.disabled a proposito: un mod deshabilitado no
+// salva su config de terminar como huerfana. las subcarpetas si cuentan,
+// porque Quilt y el Forge antiguo cargan mods desde ahi
 func Scan(modsDir string) (mods []Mod, warnings []string, err error) {
-	entries, err := os.ReadDir(modsDir)
+	err = filepath.WalkDir(modsDir, func(p string, d fs.DirEntry, werr error) error {
+		if werr != nil {
+			if p == modsDir {
+				return werr
+			}
+			warnings = append(warnings, fmt.Sprintf("%s: %v", p, werr))
+			mods = append(mods, Mod{JarPath: p, Unreadable: true})
+			return nil
+		}
+		if d.IsDir() {
+			if p != modsDir && strings.HasPrefix(d.Name(), ".") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.EqualFold(filepath.Ext(p), ".jar") {
+			return nil
+		}
+		mod, warning := readMod(p)
+		mods = append(mods, mod)
+		if warning != "" {
+			warnings = append(warnings, warning)
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("leyendo %s: %w", modsDir, err)
 	}
-
-	for _, e := range entries {
-		if e.IsDir() || !strings.EqualFold(filepath.Ext(e.Name()), ".jar") {
-			continue
-		}
-		jarPath := filepath.Join(modsDir, e.Name())
-
-		ids, source, perr := readModIDs(jarPath)
-		if perr != nil {
-			warnings = append(warnings, fmt.Sprintf("%s: %v", e.Name(), perr))
-		}
-		if len(ids) == 0 {
-			fallback := guessIDFromFilename(e.Name())
-			ids = []string{fallback}
-			source = "nombre-de-archivo"
-			warnings = append(warnings, fmt.Sprintf(
-				"%s: no se pudo leer metadata del mod, usando %q como id de respaldo", e.Name(), fallback))
-		}
-
-		mods = append(mods, Mod{JarPath: jarPath, ModIDs: ids, Source: source})
-	}
-
 	return mods, warnings, nil
 }
 
-func readModIDs(jarPath string) (ids []string, source string, err error) {
+func readMod(jarPath string) (Mod, string) {
+	name := filepath.Base(jarPath)
+	fallback := guessIDFromFilename(name)
+	mod := Mod{JarPath: jarPath}
+
 	zr, err := zip.OpenReader(jarPath)
 	if err != nil {
-		return nil, "", fmt.Errorf("no se pudo abrir como jar/zip: %w", err)
+		mod.ModIDs, mod.Source, mod.Unreadable = []string{fallback}, "nombre-de-archivo", true
+		return mod, fmt.Sprintf("%s: no se pudo abrir como jar/zip: %v", name, err)
 	}
 	defer zr.Close()
 
-	if ids, ok := readForge(zr); ok {
-		return ids, "mods.toml", nil
+	var m metadata
+	err = m.collect(&zr.Reader, 0)
+	mod.ModIDs, mod.Names, mod.Source = m.ids, m.names, strings.Join(m.sources, ", ")
+	if len(mod.ModIDs) == 0 {
+		mod.ModIDs, mod.Source = []string{fallback}, "nombre-de-archivo"
 	}
-	if ids, ok := readFabric(zr); ok {
-		return ids, "fabric.mod.json", nil
+	if err != nil {
+		mod.Unreadable = true
+		return mod, fmt.Sprintf("%s: %v", name, err)
 	}
-	if ids, ok := readQuilt(zr); ok {
-		return ids, "quilt.mod.json", nil
+	if len(m.ids) == 0 {
+		return mod, fmt.Sprintf("%s: no trae metadata de mod, usando %q como id de respaldo", name, fallback)
 	}
-	return nil, "", nil
+	return mod, ""
 }
 
-func readForge(zr *zip.ReadCloser) ([]string, bool) {
-	data, ok := readZipEntry(zr, "META-INF/mods.toml")
-	if !ok {
-		return nil, false
-	}
+type metadata struct{ ids, names, sources []string }
 
-	var cfg struct {
-		Mods []struct {
-			ModID string `toml:"modId"`
-		} `toml:"mods"`
+func (m *metadata) addID(id string) {
+	id = strings.ToLower(strings.TrimSpace(id))
+	if id != "" && !slices.Contains(m.ids, id) {
+		m.ids = append(m.ids, id)
 	}
-	if _, err := toml.Decode(string(data), &cfg); err != nil {
-		return nil, false
-	}
+}
 
-	var ids []string
-	for _, m := range cfg.Mods {
-		if m.ModID != "" {
-			ids = append(ids, strings.ToLower(m.ModID))
+func (m *metadata) addName(name string) {
+	if name != "" && !slices.Contains(m.names, name) {
+		m.names = append(m.names, name)
+	}
+}
+
+// collect junta todos los formatos en vez de quedarse con el primero: un
+// jar multiloader puede declarar un ID distinto en cada uno
+func (m *metadata) collect(zr *zip.Reader, depth int) error {
+	var firstErr, parseErr error
+	hasID := false
+	keep := func(name string, err error) {
+		if err != nil && firstErr == nil {
+			firstErr = fmt.Errorf("%s: %w", name, err)
 		}
 	}
-	return ids, len(ids) > 0
-}
-
-func readFabric(zr *zip.ReadCloser) ([]string, bool) {
-	data, ok := readZipEntry(zr, "fabric.mod.json")
-	if !ok {
-		return nil, false
-	}
-
-	var cfg struct {
-		ID       string   `json:"id"`
-		Provides []string `json:"provides"`
-	}
-	if err := json.Unmarshal(stripJSONComments(data), &cfg); err != nil {
-		return nil, false
-	}
-
-	var ids []string
-	if cfg.ID != "" {
-		ids = append(ids, strings.ToLower(cfg.ID))
-	}
-	for _, p := range cfg.Provides {
-		if p != "" {
-			ids = append(ids, strings.ToLower(p))
-		}
-	}
-	return ids, len(ids) > 0
-}
-
-func readQuilt(zr *zip.ReadCloser) ([]string, bool) {
-	data, ok := readZipEntry(zr, "quilt.mod.json")
-	if !ok {
-		return nil, false
-	}
-
-	var raw map[string]any
-	if err := json.Unmarshal(stripJSONComments(data), &raw); err != nil {
-		return nil, false
-	}
-	loader, ok := raw["quilt_loader"].(map[string]any)
-	if !ok {
-		return nil, false
-	}
-
-	var ids []string
-	if id, ok := loader["id"].(string); ok && id != "" {
-		ids = append(ids, strings.ToLower(id))
-	}
-	if provides, ok := loader["provides"].([]any); ok {
-		for _, p := range provides {
-			switch v := p.(type) {
-			case string:
-				ids = append(ids, strings.ToLower(v))
-			case map[string]any:
-				if id, ok := v["id"].(string); ok && id != "" {
-					ids = append(ids, strings.ToLower(id))
-				}
-			}
-		}
-	}
-	return ids, len(ids) > 0
-}
-
-func readZipEntry(zr *zip.ReadCloser, name string) ([]byte, bool) {
 	for _, f := range zr.File {
-		if f.Name == name {
-			rc, err := f.Open()
-			if err != nil {
-				return nil, false
-			}
-			defer rc.Close()
-			data, err := io.ReadAll(rc)
-			if err != nil {
-				return nil, false
-			}
-			return data, true
+		parse, isMeta := parsers[f.Name]
+		isJar := strings.EqualFold(path.Ext(f.Name), ".jar")
+		if !isMeta && !isJar {
+			continue
 		}
+		data, err := readEntry(f)
+		if err != nil {
+			keep(f.Name, err)
+			continue
+		}
+		if isMeta {
+			if err := parse(m, data); err != nil {
+				parseErr = fmt.Errorf("%s: %w", f.Name, err)
+				continue
+			}
+			hasID = true
+			if depth == 0 {
+				m.sources = append(m.sources, path.Base(f.Name))
+			}
+			continue
+		}
+		if depth >= maxDepth {
+			keep(f.Name, fmt.Errorf("demasiados jars anidados"))
+			continue
+		}
+		inner, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+		if err != nil {
+			keep(f.Name, err)
+			continue
+		}
+		keep(f.Name, m.collect(inner, depth+1))
 	}
-	return nil, false
+	// una metadata rota no importa si otra del mismo jar se leyo bien
+	if firstErr == nil && !hasID {
+		firstErr = parseErr
+	}
+	return firstErr
 }
 
-// algunos fabric.mod.json traen comentarios // (JSON5-ish) que rompen
-// encoding/json si no se sacan antes.
-func stripJSONComments(data []byte) []byte {
-	lineComment := regexp.MustCompile(`(?m)^\s*//.*$`)
-	return lineComment.ReplaceAll(data, nil)
+func readEntry(f *zip.File) ([]byte, error) {
+	if f.UncompressedSize64 > maxEntrySize {
+		return nil, fmt.Errorf("archivo demasiado grande")
+	}
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer rc.Close()
+	return io.ReadAll(io.LimitReader(rc, maxEntrySize))
 }
+
+var versionStart = regexp.MustCompile(`[-_ ](v)?\d`)
 
 // "jei-1.20.1-15.2.0.27.jar" -> "jei"
 func guessIDFromFilename(filename string) string {
 	base := strings.TrimSuffix(filename, filepath.Ext(filename))
-	versionStart := regexp.MustCompile(`[-_ ](v)?\d`)
 	if loc := versionStart.FindStringIndex(base); loc != nil {
 		base = base[:loc[0]]
 	}

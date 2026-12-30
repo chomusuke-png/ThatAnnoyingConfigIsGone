@@ -14,6 +14,7 @@ import (
 	"that-annoying-config-is-gone/internal/match"
 	"that-annoying-config-is-gone/internal/modscan"
 	"that-annoying-config-is-gone/internal/report"
+	"that-annoying-config-is-gone/internal/usage"
 )
 
 func main() {
@@ -86,7 +87,13 @@ donde están "mods" y "config") y ejecútalo desde ahí.`)
 		allow = allowlist.Defaults()
 	}
 
-	results := match.Categorize(mods, entries, allow)
+	jars := make([]string, len(mods))
+	for i, m := range mods {
+		jars[i] = m.JarPath
+	}
+	results := match.Categorize(mods, entries, allow, func(names []string) (map[string]usage.Hit, []string) {
+		return usage.Find(jars, names)
+	})
 	report.PrintSummary(os.Stdout, results, modWarnings)
 
 	orphanCount := 0

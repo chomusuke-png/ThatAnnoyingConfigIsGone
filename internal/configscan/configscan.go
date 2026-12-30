@@ -10,6 +10,8 @@ type Entry struct {
 	Name  string
 	Path  string
 	IsDir bool
+	// Children son los nombres del primer nivel, si es carpeta
+	Children []string
 }
 
 var osJunk = map[string]bool{
@@ -18,8 +20,8 @@ var osJunk = map[string]bool{
 	"desktop.ini": true,
 }
 
-// Scan solo mira el primer nivel de config/: la mayoría de los mods
-// dejan un archivo suelto o una carpeta con su modid ahí mismo.
+// Scan clasifica por el primer nivel de config/: la mayoria de los mods
+// dejan un archivo suelto o una carpeta con su modid ahi mismo
 func Scan(configDir string) ([]Entry, error) {
 	items, err := os.ReadDir(configDir)
 	if err != nil {
@@ -31,11 +33,21 @@ func Scan(configDir string) ([]Entry, error) {
 		if osJunk[strings.ToLower(it.Name())] {
 			continue
 		}
-		entries = append(entries, Entry{
+		e := Entry{
 			Name:  it.Name(),
 			Path:  filepath.Join(configDir, it.Name()),
 			IsDir: it.IsDir(),
-		})
+		}
+		if e.IsDir {
+			children, err := os.ReadDir(e.Path)
+			if err != nil {
+				return nil, err
+			}
+			for _, c := range children {
+				e.Children = append(e.Children, c.Name())
+			}
+		}
+		entries = append(entries, e)
 	}
 	return entries, nil
 }
