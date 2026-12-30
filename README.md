@@ -19,13 +19,16 @@ sobra.
 
 ## Qué hace
 
-- Abre cada `.jar` de `mods/` y lee su metadata real para saber qué
-  mods están activos.
+- Abre cada `.jar` de `mods/` (y las librerías que trae adentro) y lee
+  su metadata real para saber qué mods están activos.
+- Si un config no se llama como su mod, busca en el código de los mods
+  instalados cuál lo usa. Así `etf_warnings.json` no se pierde solo
+  porque el mod se llame distinto.
 - Recorre `config/` y clasifica cada archivo/carpeta en:
   - **OK** — el mod sigue instalado.
   - **HUÉRFANA** — nadie lo reclama.
-  - **INCIERTA** — el nombre pega con más de un mod activo, no se
-    toca, queda para que la revises tú.
+  - **INCIERTA** — hay indicios de que algún mod la usa, pero no
+    certeza. No se toca, queda para que la revises tú.
 - Muestra el resumen y pregunta antes de mover cualquier cosa.
 - Si dices que sí, mueve (no borra) las huérfanas a una carpeta aparte
   con fecha, más un `report.txt` con el detalle de esa corrida.
@@ -136,6 +139,8 @@ del repo.
   como si el mod no estuviera.
 - Nunca borra nada solo, siempre mueve a `_config_backups/<fecha>/`
   dentro de la misma instancia.
+- Si `mods/` está vacía o hay un jar que no se puede leer, nada se marca
+  como huérfano: sin ver todos los mods no hay cómo estar seguro.
 - El matching es un heurístico, no es infalible — por eso existe la
   categoría INCIERTA y por eso conviene mirar el reporte antes de
   confirmar, sobre todo las primeras veces.
