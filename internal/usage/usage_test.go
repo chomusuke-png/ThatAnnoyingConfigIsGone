@@ -36,6 +36,15 @@ func TestFind(t *testing.T) {
 		{"base y marca en clases distintas", map[string][]byte{"A.class": testjar.Class("create"), "B.class": testjar.Class("getConfigDir")}, "create.json", None},
 		{"paquete java no es carpeta", map[string][]byte{"A.class": testjar.Class("xaero/common/Main", "getConfigDir")}, "xaero", None},
 		{"subcadena no cuenta", map[string][]byte{"A.class": testjar.Class("my-foo.json")}, "foo.json", None},
+		{"pegado a una concatenacion", map[string][]byte{"A.class": testjar.Class("\x01midnightlurkerconfig.json")}, "midnightlurkerconfig.json", File},
+		{"plantilla con parte distintiva", map[string][]byte{"A.class": testjar.Class("\x01-iteminteractions-server.toml")}, "puzzlesapi-iteminteractions-server.toml", File},
+		{"plantilla con %s", map[string][]byte{"A.class": testjar.Class("config/%s-radar.json")}, "mapa-radar.json", File},
+		{"concatenacion antigua", map[string][]byte{"A.class": testjar.Class("-iteminteractions.toml")}, "puzzlesapi-iteminteractions.toml", File},
+		{"plantilla generica no prueba nada", map[string][]byte{"A.class": testjar.Class("\x01-client.toml", "\x01.toml", "\x01_config.json", "\x01\x01")}, "create-client.toml", None},
+		{"base con mayusculas", map[string][]byte{"A.class": testjar.Class("TinkerModules")}, "TinkerModules.cfg", Name},
+		{"clase dentro de config", map[string][]byte{"a/config/Holder.class": testjar.Class("addonpacks")}, "addonpacks.cfg", Name},
+		{"base sin sufijo", map[string][]byte{"A.class": testjar.Class("iteminteractions", "getConfigDir")}, "iteminteractions-client.toml", Name},
+		{"anotacion Mod de forge", map[string][]byte{"A.class": testjar.Class("oldmod", "Lnet/minecraftforge/fml/common/Mod;")}, "oldmod.cfg", Name},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -9,6 +9,7 @@ import (
 	"io"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -40,6 +41,9 @@ const (
 var configMarkers = map[string]bool{
 	"config": true, "configs": true, "getConfigDir": true, "getConfigDirectory": true,
 	"getConfigFolder": true, "getConfigPath": true, "configDir": true, "CONFIGDIR": true,
+	"getSuggestedConfigurationFile": true,
+	// la clase principal de un mod: ahi nace el nombre de su config
+	"Lcpw/mods/fml/common/Mod;": true, "Lnet/minecraftforge/fml/common/Mod;": true,
 	"net/neoforged/fml/loading/FMLPaths":                             true,
 	"net/minecraftforge/fml/loading/FMLPaths":                        true,
 	"Lme/shedaniel/autoconfig/annotation/Config;":                    true,
@@ -49,10 +53,20 @@ var configMarkers = map[string]bool{
 	".hocon": true, ".properties": true, ".yml": true, ".yaml": true, ".ini": true, ".txt": true,
 }
 
-type query struct{ full, base map[string][]string }
+// lo que no dice nada sobre el dueno en una plantilla como "\x01-client.toml"
+var genericWords = regexp.MustCompile(`config|configs|client|common|server|startup|settings|options|default|[^a-z]`)
+
+var loadSuffix = regexp.MustCompile(`[-_](client|common|server|startup)$`)
+
+type query struct {
+	full, base map[string][]string
+	// exact guarda los nombres con mayusculas: no pueden ser un modid, asi
+	// que verlos escritos igual ya es indicio suficiente
+	exact map[string][]string
+}
 
 func newQuery(names []string) query {
-	q := query{full: map[string][]string{}, base: map[string][]string{}}
+	q := query{full: map[string][]string{}, base: map[string][]string{}, exact: map[string][]string{}}
 	for _, n := range names {
 		low := strings.ToLower(n)
 		base := low
@@ -61,6 +75,12 @@ func newQuery(names []string) query {
 			q.full[low] = append(q.full[low], n)
 		}
 		q.base[base] = append(q.base[base], n)
+		if short := loadSuffix.ReplaceAllString(base, ""); short != base {
+			q.base[short] = append(q.base[short], n)
+		}
+		if original := n[:len(base)]; original != base {
+			q.exact[original] = append(q.exact[original], n)
+		}
 	}
 	return q
 }
@@ -130,7 +150,7 @@ func (s *scanner) zip(zr *zip.Reader, depth int) error {
 			data, err := read(f)
 			keep(f.Name, err)
 			if err == nil {
-				s.class(data)
+				s.class(data, strings.Contains(strings.ToLower(f.Name), "config"))
 			}
 		case ".jar":
 			if depth >= maxDepth {
@@ -165,8 +185,8 @@ func read(f *zip.File) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(rc, maxEntrySize))
 }
 
-func (s *scanner) class(data []byte) {
-	usesConfig := false
+// usesConfig viene en true si el nombre de la clase ya habla de configs
+func (s *scanner) class(data []byte, usesConfig bool) {
 	var bases []string
 	constantStrings(data, func(raw []byte) {
 		if len(raw) > maxString {
@@ -176,12 +196,14 @@ func (s *scanner) class(data []byte) {
 		if configMarkers[text] || strings.HasPrefix(text, "config/") || strings.HasPrefix(text, "./config") {
 			usesConfig = true
 		}
+		s.mark(s.q.exact[text], Name)
 		low := strings.ToLower(strings.ReplaceAll(text, `\`, "/"))
 		bases = append(bases, s.q.base[strings.Trim(low, "/")]...)
 
 		segments := strings.Split(low, "/")
 		for i, seg := range segments {
 			s.mark(s.q.full[seg], File)
+			s.template(seg)
 			// una carpeta solo cuenta colgando de config/: los paquetes java
 			// tambien usan / y traen nombres parecidos
 			if i > 0 && segments[i-1] == "config" && (i == 1 || i == 2 && segments[0] == ".") {
@@ -192,6 +214,44 @@ func (s *scanner) class(data []byte) {
 	if usesConfig {
 		s.mark(bases, Name)
 	}
+}
+
+// template reconoce nombres armados al vuelo. javac guarda "a" + x + "b.json"
+// como "a\x01b.json", y los compiladores viejos dejan suelto el "-b.json"
+func (s *scanner) template(seg string) {
+	seg = strings.ReplaceAll(seg, "%s", "\x01")
+	if strings.HasPrefix(seg, "-") || strings.HasPrefix(seg, "_") {
+		seg = "\x01" + seg
+	}
+	ext := path.Ext(seg)
+	if !strings.Contains(seg, "\x01") || len(ext) < 2 || strings.Contains(ext, "\x01") {
+		return
+	}
+	if len(genericWords.ReplaceAllString(strings.TrimSuffix(seg, ext), "")) < 4 {
+		return
+	}
+	parts := strings.Split(seg, "\x01")
+	for name, originals := range s.q.full {
+		if matchParts(name, parts) {
+			s.mark(originals, File)
+		}
+	}
+}
+
+func matchParts(name string, parts []string) bool {
+	rest, ok := strings.CutPrefix(name, parts[0])
+	if !ok {
+		return false
+	}
+	last := parts[len(parts)-1]
+	for _, p := range parts[1 : len(parts)-1] {
+		i := strings.Index(rest, p)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(p):]
+	}
+	return strings.HasSuffix(rest, last)
 }
 
 func (s *scanner) mark(names []string, strength Strength) {
