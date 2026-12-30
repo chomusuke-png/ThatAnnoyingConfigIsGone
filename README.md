@@ -38,7 +38,7 @@ vuelta a `config/` y quedan como antes.
 
 ## Cómo se usa
 
-1. Descarga `ThatAnnoyingConfigIsGone.exe` (Releases, más abajo).
+1. Descarga `ThatAnnoyingConfigIsGone_windows_amd64.exe` (Releases, más abajo).
 2. Ponlo en la raíz de tu instancia, donde están `mods/` y `config/`
    como hermanas.
 3. Doble clic.
